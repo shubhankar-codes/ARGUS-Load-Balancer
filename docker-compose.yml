@@ -1,0 +1,88 @@
+version: "3.9"
+
+services:
+
+  router:
+    build: ./router
+    ports: ["8010:8000"]
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - GPU_AGENT_URL=http://gpu-agent:9000
+    depends_on: [redis, gpu-agent, server1, server2, server3, server4, server5]
+    restart: unless-stopped
+
+  server1:
+    build: ./argus-1b/backend
+    ports: ["8001:8000"]
+    environment:
+      - SERVER_ID=1
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+  server2:
+    build: ./argus-1b/backend
+    ports: ["8002:8000"]
+    environment:
+      - SERVER_ID=2
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+  server3:
+    build: ./argus-1b/backend
+    ports: ["8003:8000"]
+    environment:
+      - SERVER_ID=3
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+  server4:
+    build: ./argus-1b/backend
+    ports: ["8004:8000"]
+    environment:
+      - SERVER_ID=4
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+  server5:
+    build: ./argus-1b/backend
+    ports: ["8005:8000"]
+    environment:
+      - SERVER_ID=5
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+  gpu-agent:
+    build: ./gpu_agent
+    ports: ["9000:9000"]
+    volumes:
+      - ./model_weights:/app/model_weights
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=argus123
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:

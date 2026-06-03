@@ -1,0 +1,17 @@
+cat > .gitignore << 'EOF'
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+
+prometheus_data/
+grafana_data/
+
+model_weights/
+
+*.log
+
+.idea/
+.vscode/
+EOF

@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'argus-servers'
+    static_configs:
+      - targets:
+          - 'server1:8001'
+          - 'server2:8002'
+          - 'server3:8003'
+          - 'server4:8004'
+          - 'server5:8005'
+
+  - job_name: 'argus-router'
+    static_configs:
+      - targets: ['router:8000']
+
+  - job_name: 'argus-gpu-agent'
+    static_configs:
+      - targets: ['gpu-agent:9000']
