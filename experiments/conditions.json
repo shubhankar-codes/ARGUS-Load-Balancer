@@ -1,0 +1,12 @@
+{
+  "trace_sha256": "b650a5bee5e489cafbd4e0e099c0e87ab8870e9282a4dfb81f9af66beed44aad",
+  "repeats": 3,
+  "scenarios": [
+    {"name":"unequal_capacity","workers":[1,2,4,2,1],"slowdowns":{}},
+    {"name":"temporary_slowdown","workers":[2,2,2,2,2],"slowdowns":{"2":[{"start_s":12,"end_s":22,"multiplier":4}]}},
+    {"name":"combined","workers":[1,2,4,2,1],"slowdowns":{"3":[{"start_s":12,"end_s":22,"multiplier":4}]}}
+  ],
+  "slowdown_semantics":"Service multiplier sampled at service start, held fixed for that job. Capacity counts simultaneous service slots, not CPU cores.",
+  "observation_times_s":[14,24],
+  "sla_ms":1000
+}

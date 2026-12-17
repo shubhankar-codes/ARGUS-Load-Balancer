@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northbridge Institute · Exam results</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#153432;font:16px/1.5 system-ui,sans-serif}
+header{background:#103d38;color:white;border-bottom:4px solid #d7ab58}nav,main{max-width:950px;margin:auto;padding:22px}
+nav{display:flex;align-items:center;gap:16px}nav b{font: bold 22px Georgia}nav a{margin-left:auto;color:white}
+main{padding-top:6vh}h1{font:normal clamp(35px,6vw,54px)/1.1 Georgia;margin:10px 0 30px;letter-spacing:-1px}small{font-weight:700;letter-spacing:1.4px;color:#326860}
+section{background:white;border:1px solid #dbe3dc;border-radius:16px;box-shadow:0 6px 18px #133c3210;padding:clamp(20px,4vw,36px)}
+form{display:flex;gap:16px;flex-wrap:wrap;align-items:end}label{flex:1;min-width:165px;font-weight:600}
+input,button{padding:14px 16px;font:inherit;border-radius:8px}input{width:100%;border:1px solid #a4b6ae;margin-top:8px}button{font-weight:650;background:#066658;color:white;border:1px solid transparent;cursor:pointer}button:hover{background:#114640}button:disabled{opacity:.5}
+p{color:#4a645f}table{width:100%;border-collapse:collapse}td,th{padding:10px 0;border-bottom:1px solid #e5ece8;text-align:left}td:last-child,th:last-child{text-align:right}h2{font:28px Georgia;margin-bottom:8px}
+#status{color:#983c2e}footer{padding-top:16px;color:#526b66;font-size:14px}#statement{margin-top:20px}a{color:#066658}#summary{font-weight:700}
+@media print{body{background:white}form,button,a,footer,#hint,#status{display:none}section{box-shadow:none}}
+</style>
+<header><nav><b>Northbridge Institute</b><a href="http://localhost:13700/d/argus7">Live dashboard ↗</a></nav></header>
+<main><small>EXAMINATIONS &nbsp; / &nbsp; DECEMBER 2026</small><h1>Semester VI results</h1>
+<section><form><label>Roll number<input id="roll" value="CS0001" pattern="CS[0-9]{4}" required></label>
+<label>Access code<input id="code" type="password" inputmode="numeric" value="2026" pattern="[0-9]{4}" required></label>
+<button id="lookup">View result →</button></form>
+<p id="hint">Demo records · CS0001 through CS0100 · Access code 2026</p>
+<div id="status" role="alert"></div>
+<div id="statement" hidden><h2 id="student"></h2><p>B.Tech · Computer Science and Engineering</p>
+<table><thead><tr><th>Course</th><th>Marks / 100</th></tr></thead><tbody></tbody></table>
+<p id="summary"></p><button onclick="window.print()">Print marksheet</button></div></section>
+<footer id="response">Synthetic student records for the ARGUS load balancing demonstration.</footer></main>
+<script>
+const el=id=>document.getElementById(id);
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();el('statement').hidden=true;el('lookup').disabled=true;el('status').textContent='';el('response').textContent='Looking up your result…';
+ const start=performance.now();
+ try{
+ const res=await fetch('/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roll:el('roll').value,code:el('code').value})});
+ if(!res.ok)throw Error(res.status===403?'Check the roll number and access code.':'Service unavailable. Please try again.');
+ const data=await res.json();const body=document.querySelector('tbody');body.replaceChildren();
+ el('student').textContent=data.name+' · '+data.roll;
+ let total=0;
+ for(const [course,score] of Object.entries(data.scores)){const row=body.insertRow();row.insertCell().textContent=course;row.insertCell().textContent=score;total+=score}
+ el('summary').textContent=(data.passed?'Pass':'Re-examination required')+' · '+total+' / 600 · '+(total/6).toFixed(1)+'%';
+ el('statement').hidden=false;
+ el('response').textContent='Served by '+data.worker+' · '+Math.round(performance.now()-start)+' ms · '+(res.headers.get('X-Argus-Mode')||'NGINX');
+ }catch(error){el('status').textContent=error.message;el('response').textContent=''}
+ finally{el('lookup').disabled=false}
+};
+</script></html>

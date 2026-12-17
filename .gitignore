@@ -1,4 +1,3 @@
-cat > .gitignore << 'EOF'
 __pycache__/
 *.pyc
 .venv/
@@ -14,4 +13,3 @@ model_weights/
 
 .idea/
 .vscode/
-EOF

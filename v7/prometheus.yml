@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 1s
+scrape_configs:
+  - job_name: argus7
+    static_configs:
+      - targets: ['gateway:8000']
+  - job_name: replay
+    static_configs:
+      - targets: ['bench:8000']

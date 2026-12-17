@@ -1,80 +1,150 @@
-version: "3.9"
-
 services:
 
   router:
-    build: ./router
-    ports: ["8010:8000"]
+    build:
+      context: .
+      dockerfile: router/Dockerfile
+    ports: ["${ARGUS_ROUTER_PORT:-8010}:8000"]
     environment:
       - REDIS_URL=redis://redis:6379
       - GPU_AGENT_URL=http://gpu-agent:9000
-    depends_on: [redis, gpu-agent, server1, server2, server3, server4, server5]
+    depends_on:
+      redis:
+        condition: service_healthy
+      gpu-agent:
+        condition: service_healthy
+      server1:
+        condition: service_healthy
+      server2:
+        condition: service_healthy
+      server3:
+        condition: service_healthy
+      server4:
+        condition: service_healthy
+      server5:
+        condition: service_healthy
     restart: unless-stopped
 
   server1:
-    build: ./argus-1b/backend
-    ports: ["8001:8000"]
+    build: ./backend
+    ports: ["${ARGUS_SERVER1_PORT:-8001}:8000"]
     environment:
       - SERVER_ID=1
       - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
   server2:
-    build: ./argus-1b/backend
-    ports: ["8002:8000"]
+    build: ./backend
+    ports: ["${ARGUS_SERVER2_PORT:-8002}:8000"]
     environment:
       - SERVER_ID=2
       - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
   server3:
-    build: ./argus-1b/backend
-    ports: ["8003:8000"]
+    build: ./backend
+    ports: ["${ARGUS_SERVER3_PORT:-8003}:8000"]
     environment:
       - SERVER_ID=3
       - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
   server4:
-    build: ./argus-1b/backend
-    ports: ["8004:8000"]
+    build: ./backend
+    ports: ["${ARGUS_SERVER4_PORT:-8004}:8000"]
     environment:
       - SERVER_ID=4
       - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
   server5:
-    build: ./argus-1b/backend
-    ports: ["8005:8000"]
+    build: ./backend
+    ports: ["${ARGUS_SERVER5_PORT:-8005}:8000"]
     environment:
       - SERVER_ID=5
       - REDIS_URL=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     restart: unless-stopped
 
   gpu-agent:
-    build: ./gpu_agent
-    ports: ["9000:9000"]
+    build:
+      context: .
+      dockerfile: gpu_agent/Dockerfile
+    environment:
+      - MODEL_PATH=/app/model_weights/model-v5.pt
+      - DQN_EVALUATION_MODE=true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9000/stats')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    ports: ["${ARGUS_AGENT_PORT:-9000}:9000"]
     volumes:
-      - ./model_weights:/app/model_weights
+      - model_weights:/app/model_weights
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus:latest
-    ports: ["9090:9090"]
+    build:
+      context: .
+      dockerfile: monitoring/prometheus.Dockerfile
+    ports: ["${ARGUS_PROMETHEUS_PORT:-9090}:9090"]
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:latest
-    ports: ["3000:3000"]
+    build: ./grafana
+    ports: ["${ARGUS_GRAFANA_PORT:-3000}:3000"]
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=argus123
@@ -83,6 +153,26 @@ services:
     depends_on: [prometheus]
     restart: unless-stopped
 
+  benchmark-v5:
+    profiles: [benchmark]
+    build:
+      context: .
+      dockerfile: monitoring/benchmark.Dockerfile
+    environment:
+      - ARGUS_TRAINING_MANIFEST=/app/evidence/training-final.json
+      - ARGUS_BENCHMARK_ROUTER=http://router:8000
+      - ARGUS_BENCHMARK_AGENT=http://gpu-agent:9000
+      - ARGUS_BENCHMARK_GRAFANA=http://grafana:3000
+      - ARGUS_BENCHMARK_BACKENDS=http://server{worker}:8000
+      - ARGUS_BENCHMARK_CONTROLLER=docker-shared-clock
+      - NO_PROXY=router,gpu-agent,grafana,server1,server2,server3,server4,server5,localhost,127.0.0.1
+      - no_proxy=router,gpu-agent,grafana,server1,server2,server3,server4,server5,localhost,127.0.0.1
+    volumes:
+      - benchmark_data_v5:/results
+    command: ["--output", "/results/v5-primary"]
+
 volumes:
   prometheus_data:
   grafana_data:
+  model_weights:
+  benchmark_data_v5:

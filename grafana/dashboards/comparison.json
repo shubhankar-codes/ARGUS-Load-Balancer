@@ -1,0 +1,211 @@
+{
+  "uid": "argus-comparison",
+  "title": "ARGUS original v1 comparison \u2014 archived",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Archived v1: Mean trial p95 client latency \u2014 lower is better",
+      "description": "Mean of three trial p95 values, including failures and client dispatch lag. Not a pooled p95. Populates as each trial completes.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(1814.384590091989),\"policy\",\"round_robin\",\"\",\"\" ) or label_replace(vector(1808.7617688528553),\"policy\",\"least_connections\",\"\",\"\" ) or label_replace(vector(5031.210893399839),\"policy\",\"argus\",\"\",\"\" )",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Archived v1: Mean trial successful throughput \u2014 higher is better",
+      "description": "Successes divided by full trial duration including response drain; mean across completed trials.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(10.0),\"policy\",\"round_robin\",\"\",\"\" ) or label_replace(vector(10.0),\"policy\",\"least_connections\",\"\",\"\" ) or label_replace(vector(1.4579380316529287),\"policy\",\"argus\",\"\",\"\" )",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Archived v1: Failed requests across completed trials",
+      "description": "",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(0),\"policy\",\"round_robin\",\"\",\"\" ) or label_replace(vector(0),\"policy\",\"least_connections\",\"\",\"\" ) or label_replace(vector(876),\"policy\",\"argus\",\"\",\"\" )",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Archived v1: Success percentage across completed trials",
+      "description": "",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(100.0),\"policy\",\"round_robin\",\"\",\"\" ) or label_replace(vector(100.0),\"policy\",\"least_connections\",\"\",\"\" ) or label_replace(vector(16.571428571428573),\"policy\",\"argus\",\"\",\"\" )",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "How to explain this experiment",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 12
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Archived v1 experiment (11 December 2026).** These values are saved constants from the original benchmark-results.json, not live v2 results. Three identical-trace trials per policy; 1,050 requests each. Original ARGUS had 174 successes, 876 failures (83.43%), pooled p95 5.03 seconds and successful throughput 1.46 requests/s. Both baselines had 1,050 successes, zero failures, pooled p95 about 1.81 seconds and successful throughput 10 requests/s. Every original ARGUS request selected worker 3; baselines sent 210 requests to each worker.\n\nThe frozen v1 model had 2,000 training updates. Source and raw measurements remain in the original comparison download. Top panels preserve mean trial p95 and throughput values (pooled and mean-trial statistics differ slightly).\n\nOpen the **ARGUS retrained \u2014 v2** dashboard for the new evaluation. V2 results must be assessed separately; no advantage is assumed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARGUS • Exam traffic</title>
+<style>
+body{margin:6vh auto;padding:20px;max-width:780px;background:#eff4f3;color:#173634;font:16px/1.6 system-ui}
+main{background:white;border-radius:18px;padding:clamp(18px,4vw,42px);box-shadow:0 6px 28px #16393312}
+a{color:#00665b}h1{font:38px/1.18 Georgia}button{font:inherit;border:0;border-radius:9px;color:white;padding:12px 20px;background:#066658;cursor:pointer}button:disabled{opacity:.6}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #dce7e4}#status{color:#07584f;font-weight:650}small{font-weight:700;letter-spacing:.1em}
+</style>
+<main><small>ARGUS V7 / DEMO CONTROLS</small>
+<h1>Replay the results rush</h1>
+<p>Run the same exam lookups through ARGUS and NGINX. Both share two to five application workers. Each burst sends 135 requests per second for 12 seconds.</p>
+<p><a target="_blank" href="http://localhost:13700/d/argus7?from=now-5m&to=now&refresh=5s">Open live Grafana ↗</a> &nbsp; <a target="_blank" href="http://localhost:18700">Student portal ↗</a></p>
+<button id="start" disabled>Start four trials</button>
+<p id="status" aria-live="polite"></p><div id="output"></div>
+<p>Allow about three minutes. Keep the portal idle while the replay runs. The pool drains between trials. Each route receives 3,456 lookups.</p></main>
+<script>
+const start=document.getElementById('start'), label=document.getElementById('status'), output=document.getElementById('output');
+async function show(){
+ try{
+ const s=await (await fetch('/status',{cache:'no-store'})).json();
+ start.disabled=s.status==='running';
+ label.textContent=start.disabled?'Pair '+s.trial+' of 2 · '+s.policy+' · preparing or running':s.error||s.status;
+ output.replaceChildren();
+ if(s.summary){
+ const table=document.createElement('table');
+ for(const values of [['Route','p95','Within 1 s','Failed'],...Object.entries(s.summary).map(([name,v])=>[name,Math.round(v.p95_ms)+' ms',v.within_1s,v.failed])]){
+ const row=table.insertRow();for(const v of values)row.insertCell().textContent=v}
+ output.append(table);
+ }
+ }catch{label.textContent='Waiting for the replay service…';start.disabled=true}
+}
+start.onclick=async()=>{start.disabled=true;await fetch('/run',{method:'POST',headers:{'X-Argus-Demo':'start'}});await show()};
+show();setInterval(show,2000);
+</script></html>

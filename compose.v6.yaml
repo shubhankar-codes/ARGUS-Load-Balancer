@@ -1,0 +1,35 @@
+# Run the v6 candidate on the existing worker network with dedicated routing counters.
+services:
+  candidate-agent:
+    build:
+      context: .
+      dockerfile: gpu_agent/Dockerfile
+    environment:
+      MODEL_PATH: /tmp/checkpoint.pt
+      DQN_EVALUATION_MODE: "true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9000/stats')"]
+      interval: 3s
+      retries: 30
+  candidate-router:
+    build:
+      context: .
+      dockerfile: router/Dockerfile
+    environment:
+      GPU_AGENT_URL: http://candidate-agent:9000
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      candidate-agent:
+        condition: service_healthy
+  candidate-controller:
+    build:
+      context: .
+      dockerfile: monitoring/benchmark.Dockerfile
+    environment:
+      ARGUS_TRAINING_MANIFEST: /tmp/frozen.json
+      ARGUS_BENCHMARK_GRAFANA: http://localhost:3000
+      ARGUS_BENCHMARK_ROUTER: http://candidate-router:8000
+      ARGUS_BENCHMARK_AGENT: http://candidate-agent:9000
+      ARGUS_BENCHMARK_BACKENDS: "http://server{worker}:8000"
+      ARGUS_BENCHMARK_CONTROLLER: docker-shared-clock
+    command: ["--plan", "/tmp/test-plan-locked.json", "--output", "/tmp/v6-replay"]

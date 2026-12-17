@@ -1,0 +1,211 @@
+{
+  "uid": "argus-v2-comparison",
+  "title": "ARGUS homogeneous v2 comparison \u2014 archived",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Archived homogeneous v2: Mean trial p95 client latency \u2014 lower is better",
+      "description": "Mean of three trial p95 values, including failures and client dispatch lag. Not a pooled p95. Populates as each trial completes.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(1874.7480486209195),\"policy\",\"round_robin\",\"\",\"\") or label_replace(vector(1805.6764189915461),\"policy\",\"least_connections\",\"\",\"\") or label_replace(vector(1910.613055441839),\"policy\",\"argus\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Archived homogeneous v2: Mean trial successful throughput \u2014 higher is better",
+      "description": "Successes divided by full trial duration including response drain; mean across completed trials.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(10.0),\"policy\",\"round_robin\",\"\",\"\") or label_replace(vector(10.0),\"policy\",\"least_connections\",\"\",\"\") or label_replace(vector(10.0),\"policy\",\"argus\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Archived homogeneous v2: Failed requests across completed trials",
+      "description": "",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(0),\"policy\",\"round_robin\",\"\",\"\") or label_replace(vector(0),\"policy\",\"least_connections\",\"\",\"\") or label_replace(vector(0),\"policy\",\"argus\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Archived homogeneous v2: Success percentage across completed trials",
+      "description": "",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(vector(100.0),\"policy\",\"round_robin\",\"\",\"\") or label_replace(vector(100.0),\"policy\",\"least_connections\",\"\",\"\") or label_replace(vector(100.0),\"policy\",\"argus\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "How to explain this experiment",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 18
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Archived homogeneous v2 evaluation.** Headline values are saved constants from comparison-v2/benchmark-results.json and are not measurements from the new capacity/slowdown experiments.\n\nV2 uses Double DQN, replay minibatches, a shared worker-scoring network, a smooth latency reward with a distinct failure penalty, current outstanding-request counts, and request-size context. There is no fallback to Least-Connections. Simulation pretraining uses separate randomized traces and validation seeds, followed by real HTTP fine-tuning on another randomized trace.\n\nEvaluation replays the unchanged 350-request trace three times per policy in rotated order. The model is frozen; workers drain and reset between runs. Worker capacity, timeouts, baseline selection rules and latency accounting remain unchanged. Both baselines rerun on the same updated router. Top panels show completed-trial means, not pooled percentiles. The lower plots show live trial activity.\n\nThe original v1 results are archived separately: ARGUS had 876 failures out of 1,050 requests because it concentrated all traffic on worker 3. Improvement over that checkpoint does not by itself establish that v2 beats the baselines. The fixed testbed uses homogeneous workers and simulated service delays.\n\n**Completed evaluation, 12 December 2026:** all policies succeeded on 1,050/1,050 requests. Pooled client p95: retrained ARGUS 1.93s, Round-Robin 1.86s, Least-Connections 1.81s. Pooled p99: ARGUS 2.21s, RR 2.09s, LC 1.87s. Successful throughput is 10 requests/s for all policies under this offered trace, not a capacity limit. ARGUS now uses all five workers and eliminates v1\u2019s 83.43% failure rate, but does not beat either baseline on pooled tail latency. The top charts use means of trial percentiles, so their p95 values differ slightly from these pooled figures.\n\nTraining: 60,000 randomized simulation transitions searched, checkpoint selected at 10,000, then 1,800 live HTTP observations retained. The evaluated model has 11,800 retained observations and 5,645 optimizer updates. Ten regression tests passed. The fixed trace, model identity, counters and all 3,150 records were audited. Original artifacts remain separate. Architecture and observations changed with learning, so no single-component causal claim is supported.\n\nOpen the **ARGUS \u2014 unequal capacities and temporary slowdowns** dashboard for the new test. The model remains unchanged; new conditions are not training data."
+      }
+    }
+  ]
+}

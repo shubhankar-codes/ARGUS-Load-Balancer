@@ -1,0 +1,501 @@
+{
+  "frozen": {
+    "evaluation_mode": true,
+    "model_sha256": "c87945655157b9e73ee0a405d702fd182c2d04d5f798c3dc1b500caa655e575c",
+    "total_updates": 14745,
+    "observations": 30000,
+    "schema": "argus-v5-risk-90"
+  },
+  "stats": {
+    "epsilon": 0.1375,
+    "total_updates": 14745,
+    "observations": 30000,
+    "branch_samples": 150000,
+    "replay_size": 30000,
+    "avg_reward": 0.0,
+    "loss": null,
+    "device": "cpu",
+    "schema": "argus-v5-risk-90",
+    "evaluation_mode": true,
+    "model_sha256": "c87945655157b9e73ee0a405d702fd182c2d04d5f798c3dc1b500caa655e575c",
+    "training_metadata": {
+      "stage": "v5_observable_nstep_ensemble_double_dqn",
+      "training_seed_range": [
+        810001,
+        810060
+      ],
+      "validation_seeds": [
+        850001,
+        850002,
+        850003,
+        850004,
+        850005,
+        850006,
+        850007,
+        850008,
+        850009,
+        850010,
+        850011,
+        850012
+      ],
+      "selected_decisions": 30000,
+      "counterfactual_branches": 150000,
+      "horizon": 8,
+      "gamma": 0.95,
+      "selection": "minimum matched-family validation cost, no category >3% worse, failure guard; zero-residual baseline eligible",
+      "selected_kind": "learned_ensemble",
+      "validation": {
+        "argus": {
+          "mean_case_cost": 1.354295320336687,
+          "mean_case_p95_ms": 2297.889077968103,
+          "failures": 33,
+          "interventions": 400,
+          "cases": [
+            {
+              "seed": 850001,
+              "category": "unequal_capacity",
+              "mean_cost": 1.6928618324127707,
+              "p95_ms": 2952.349925757326,
+              "failures": 0,
+              "interventions": 26
+            },
+            {
+              "seed": 850002,
+              "category": "unequal_capacity",
+              "mean_cost": 0.6265984982137884,
+              "p95_ms": 1410.4693901514006,
+              "failures": 0,
+              "interventions": 35
+            },
+            {
+              "seed": 850003,
+              "category": "unequal_capacity",
+              "mean_cost": 0.6405005769017211,
+              "p95_ms": 1349.673183601345,
+              "failures": 0,
+              "interventions": 33
+            },
+            {
+              "seed": 850004,
+              "category": "unequal_capacity",
+              "mean_cost": 0.496825382931414,
+              "p95_ms": 1192.2257923082204,
+              "failures": 0,
+              "interventions": 42
+            },
+            {
+              "seed": 850005,
+              "category": "temporary_slowdown",
+              "mean_cost": 1.0182133166728473,
+              "p95_ms": 2028.5143302000868,
+              "failures": 0,
+              "interventions": 22
+            },
+            {
+              "seed": 850006,
+              "category": "temporary_slowdown",
+              "mean_cost": 0.6293692093646429,
+              "p95_ms": 1495.6273247733832,
+              "failures": 0,
+              "interventions": 32
+            },
+            {
+              "seed": 850007,
+              "category": "temporary_slowdown",
+              "mean_cost": 0.6408492285536646,
+              "p95_ms": 1404.4089302843117,
+              "failures": 0,
+              "interventions": 30
+            },
+            {
+              "seed": 850008,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.1222405305779124,
+              "p95_ms": 3218.635582635056,
+              "failures": 0,
+              "interventions": 43
+            },
+            {
+              "seed": 850009,
+              "category": "combined",
+              "mean_cost": 1.865958831573267,
+              "p95_ms": 3306.490154913101,
+              "failures": 2,
+              "interventions": 22
+            },
+            {
+              "seed": 850010,
+              "category": "combined",
+              "mean_cost": 0.6146791686069442,
+              "p95_ms": 1275.6216116866453,
+              "failures": 0,
+              "interventions": 12
+            },
+            {
+              "seed": 850011,
+              "category": "combined",
+              "mean_cost": 4.29022960412742,
+              "p95_ms": 5000.0,
+              "failures": 31,
+              "interventions": 55
+            },
+            {
+              "seed": 850012,
+              "category": "combined",
+              "mean_cost": 1.6132176641038503,
+              "p95_ms": 2940.6527093063596,
+              "failures": 0,
+              "interventions": 48
+            }
+          ]
+        },
+        "telemetry_heuristic": {
+          "mean_case_cost": 1.4057523796320146,
+          "mean_case_p95_ms": 2309.191603569818,
+          "failures": 45,
+          "interventions": 0,
+          "cases": [
+            {
+              "seed": 850001,
+              "category": "unequal_capacity",
+              "mean_cost": 1.7305836067368439,
+              "p95_ms": 2890.802746654083,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850002,
+              "category": "unequal_capacity",
+              "mean_cost": 0.6225251597179159,
+              "p95_ms": 1396.9642474126213,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850003,
+              "category": "unequal_capacity",
+              "mean_cost": 0.6449674800986418,
+              "p95_ms": 1366.9274983391574,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850004,
+              "category": "unequal_capacity",
+              "mean_cost": 0.4964021778283173,
+              "p95_ms": 1160.8327245595158,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850005,
+              "category": "temporary_slowdown",
+              "mean_cost": 1.0182719572166823,
+              "p95_ms": 2022.0415237151929,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850006,
+              "category": "temporary_slowdown",
+              "mean_cost": 0.63989838678621,
+              "p95_ms": 1508.6846090107774,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850007,
+              "category": "temporary_slowdown",
+              "mean_cost": 0.690867447970866,
+              "p95_ms": 1405.1995303865376,
+              "failures": 1,
+              "interventions": 0
+            },
+            {
+              "seed": 850008,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.1804090543284853,
+              "p95_ms": 3258.8552368779556,
+              "failures": 1,
+              "interventions": 0
+            },
+            {
+              "seed": 850009,
+              "category": "combined",
+              "mean_cost": 1.940249147488674,
+              "p95_ms": 3351.495164234192,
+              "failures": 3,
+              "interventions": 0
+            },
+            {
+              "seed": 850010,
+              "category": "combined",
+              "mean_cost": 0.6361256628980498,
+              "p95_ms": 1261.9998445722472,
+              "failures": 1,
+              "interventions": 0
+            },
+            {
+              "seed": 850011,
+              "category": "combined",
+              "mean_cost": 4.499420320933596,
+              "p95_ms": 5000.0,
+              "failures": 38,
+              "interventions": 0
+            },
+            {
+              "seed": 850012,
+              "category": "combined",
+              "mean_cost": 1.7693081535798925,
+              "p95_ms": 3086.496117075536,
+              "failures": 1,
+              "interventions": 0
+            }
+          ]
+        },
+        "least_connections": {
+          "mean_case_cost": 1.8500002609475705,
+          "mean_case_p95_ms": 3224.052952760918,
+          "failures": 134,
+          "interventions": 0,
+          "cases": [
+            {
+              "seed": 850001,
+              "category": "unequal_capacity",
+              "mean_cost": 2.433248951690096,
+              "p95_ms": 5000.0,
+              "failures": 21,
+              "interventions": 0
+            },
+            {
+              "seed": 850002,
+              "category": "unequal_capacity",
+              "mean_cost": 0.9029782968503764,
+              "p95_ms": 2183.8868108421443,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850003,
+              "category": "unequal_capacity",
+              "mean_cost": 0.9151451699033688,
+              "p95_ms": 2078.3948568878022,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850004,
+              "category": "unequal_capacity",
+              "mean_cost": 0.7529419701040181,
+              "p95_ms": 1868.844738489573,
+              "failures": 1,
+              "interventions": 0
+            },
+            {
+              "seed": 850005,
+              "category": "temporary_slowdown",
+              "mean_cost": 1.266281217368671,
+              "p95_ms": 2449.349011396449,
+              "failures": 2,
+              "interventions": 0
+            },
+            {
+              "seed": 850006,
+              "category": "temporary_slowdown",
+              "mean_cost": 0.7679443160076305,
+              "p95_ms": 1810.0885597678252,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850007,
+              "category": "temporary_slowdown",
+              "mean_cost": 0.7502580581926823,
+              "p95_ms": 1562.264236285082,
+              "failures": 0,
+              "interventions": 0
+            },
+            {
+              "seed": 850008,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.6469004687743722,
+              "p95_ms": 4351.730970464259,
+              "failures": 13,
+              "interventions": 0
+            },
+            {
+              "seed": 850009,
+              "category": "combined",
+              "mean_cost": 2.8938822432683833,
+              "p95_ms": 4801.106877783435,
+              "failures": 8,
+              "interventions": 0
+            },
+            {
+              "seed": 850010,
+              "category": "combined",
+              "mean_cost": 1.0116906748899366,
+              "p95_ms": 2794.3676288434604,
+              "failures": 2,
+              "interventions": 0
+            },
+            {
+              "seed": 850011,
+              "category": "combined",
+              "mean_cost": 5.511588936319693,
+              "p95_ms": 5000.0,
+              "failures": 72,
+              "interventions": 0
+            },
+            {
+              "seed": 850012,
+              "category": "combined",
+              "mean_cost": 2.3471428280016173,
+              "p95_ms": 4788.601742370985,
+              "failures": 15,
+              "interventions": 0
+            }
+          ]
+        },
+        "round_robin": {
+          "mean_case_cost": 4.083177678491691,
+          "mean_case_p95_ms": 5000.0,
+          "failures": 799,
+          "interventions": 0,
+          "cases": [
+            {
+              "seed": 850001,
+              "category": "unequal_capacity",
+              "mean_cost": 4.294781686030929,
+              "p95_ms": 5000.0,
+              "failures": 72,
+              "interventions": 0
+            },
+            {
+              "seed": 850002,
+              "category": "unequal_capacity",
+              "mean_cost": 4.2566052497979365,
+              "p95_ms": 5000.0,
+              "failures": 70,
+              "interventions": 0
+            },
+            {
+              "seed": 850003,
+              "category": "unequal_capacity",
+              "mean_cost": 3.9685231878474028,
+              "p95_ms": 5000.0,
+              "failures": 65,
+              "interventions": 0
+            },
+            {
+              "seed": 850004,
+              "category": "unequal_capacity",
+              "mean_cost": 4.2423525355225955,
+              "p95_ms": 5000.0,
+              "failures": 78,
+              "interventions": 0
+            },
+            {
+              "seed": 850005,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.890516195176714,
+              "p95_ms": 5000.0,
+              "failures": 44,
+              "interventions": 0
+            },
+            {
+              "seed": 850006,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.1898171140414617,
+              "p95_ms": 5000.0,
+              "failures": 32,
+              "interventions": 0
+            },
+            {
+              "seed": 850007,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.0690896941387327,
+              "p95_ms": 5000.0,
+              "failures": 23,
+              "interventions": 0
+            },
+            {
+              "seed": 850008,
+              "category": "temporary_slowdown",
+              "mean_cost": 2.9842980621426225,
+              "p95_ms": 5000.0,
+              "failures": 34,
+              "interventions": 0
+            },
+            {
+              "seed": 850009,
+              "category": "combined",
+              "mean_cost": 5.01927428711264,
+              "p95_ms": 5000.0,
+              "failures": 76,
+              "interventions": 0
+            },
+            {
+              "seed": 850010,
+              "category": "combined",
+              "mean_cost": 4.775857279540567,
+              "p95_ms": 5000.0,
+              "failures": 93,
+              "interventions": 0
+            },
+            {
+              "seed": 850011,
+              "category": "combined",
+              "mean_cost": 6.9774522587411925,
+              "p95_ms": 5000.0,
+              "failures": 124,
+              "interventions": 0
+            },
+            {
+              "seed": 850012,
+              "category": "combined",
+              "mean_cost": 5.329564591807499,
+              "p95_ms": 5000.0,
+              "failures": 88,
+              "interventions": 0
+            }
+          ]
+        }
+      },
+      "http_test_files_loaded": false,
+      "independent_telemetry_phases_and_jitter": true
+    },
+    "gate": {
+      "std": 1.5,
+      "margin": 0.02,
+      "regret_fraction": 0.1
+    }
+  },
+  "selection_stage": "passed independent HTTP development validation before final test",
+  "live_gradient_updates": false,
+  "http_validation": {
+    "passed": true,
+    "selected_gate_margin": 0.02,
+    "mean_case_cost_argus": 0.9212919654863485,
+    "mean_case_cost_heuristic": 0.9357557934611148,
+    "cost_percent_lower": 1.5456840423363483,
+    "category_ratios": [
+      0.9984249764012475,
+      0.9810868199638655,
+      0.9779068686697554
+    ],
+    "mean_case_p95_ms_argus": 1819.840010535214,
+    "mean_case_p95_ms_heuristic": 1768.1802110186254,
+    "failures_argus": 0,
+    "failures_heuristic": 2,
+    "modes": {
+      "heuristic_guard": 798,
+      "learned": 120,
+      "heuristic_unique": 311
+    },
+    "gradient_updates": false,
+    "test_cases_used": false,
+    "fallback_variant_needed": false
+  },
+  "fresh_test_outcomes_used_for_selection": false
+}

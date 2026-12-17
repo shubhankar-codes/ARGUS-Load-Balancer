@@ -1,0 +1,331 @@
+{
+  "uid": "argus-v3-unseen",
+  "title": "ARGUS v3 \u2014 archived unseen comparison",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "scenario",
+        "label": "Condition",
+        "type": "custom",
+        "query": "unequal_capacity,temporary_slowdown,combined",
+        "current": {
+          "text": "unequal_capacity",
+          "value": "unequal_capacity"
+        },
+        "options": [
+          {
+            "text": "unequal_capacity",
+            "value": "unequal_capacity",
+            "selected": true
+          },
+          {
+            "text": "temporary_slowdown",
+            "value": "temporary_slowdown",
+            "selected": false
+          },
+          {
+            "text": "combined",
+            "value": "combined",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 31,
+      "title": "Published unseen evaluation \u2014 results and limits",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Published frozen v3 run: 36 trials \u00b7 12,312 requests \u00b7 3 repeats of one unseen trace per condition.** Test traffic and faults were locked before training. All 12,312 rows, 180 profile acknowledgements and 360 runtime condition checks passed audit. The retained model has 61,200 observations / 30,089 updates and stayed unchanged during evaluation.\n\n| Condition | RR p95 | LC p95 | ARGUS p95 | Telemetry heuristic p95 | Failures RR / LC / ARGUS / heuristic |\n|---|---:|---:|---:|---:|---:|\n| Unequal capacity | 5.021s | 2.542s | 1.157s | 1.141s | 313 / 0 / 0 / 0 (1,092 each) |\n| Temporary slowdown | 5.015s | 1.286s | 1.331s | 1.386s | 64 / 1 / 0 / 0 (984 each) |\n| Combined | 5.024s | 4.177s | 2.865s | 2.939s | 283 / 15 / 0 / 0 (1,002 each) |\n\nValues are **mean trial p95**, including failures. ARGUS improves substantially over unweighted RR/LC in the heterogeneous cases; LC is slightly faster on slowdown-only p95. The non-learning telemetry heuristic is competitive, so the evidence supports capacity/speed-aware routing without proving learning is necessary. Local controlled delay containers and three repeats are not proof of production or statistical superiority. Bars below show completed-trial gauges and can be updated by a later replay; this text records the published audited run."
+      }
+    },
+    {
+      "id": 1,
+      "title": "Mean trial p95 client latency \u2014 lower is better",
+      "type": "bargauge",
+      "description": "Mean of completed trial p95 values, including failures and generator dispatch lag. Pooled request p95 is in the saved report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "round_robin",
+          "expr": "(label_replace(vector(5021.336873791491), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(5014.548015616795), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(5024.389654910192), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "round_robin",
+          "instant": true
+        },
+        {
+          "refId": "least_connections",
+          "expr": "(label_replace(vector(2541.676549293333), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(1285.8787580131316), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(4177.084258563505), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "least_connections",
+          "instant": true
+        },
+        {
+          "refId": "argus",
+          "expr": "(label_replace(vector(1157.4267283659233), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(1331.188713389565), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(2865.287025898578), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "argus",
+          "instant": true
+        },
+        {
+          "refId": "telemetry_heuristic",
+          "expr": "(label_replace(vector(1140.7387803648203), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(1386.4148261462103), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(2939.176172455093), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "telemetry_heuristic",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Mean trial successful throughput",
+      "type": "bargauge",
+      "description": "Successful client responses / full trial elapsed time, including in-flight response drain. This is not maximum capacity.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "round_robin",
+          "expr": "(label_replace(vector(7.046961659852355), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(9.541170399496337), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(6.526612243444316), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "round_robin",
+          "instant": true
+        },
+        {
+          "refId": "least_connections",
+          "expr": "(label_replace(vector(11.298935149776485), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(10.194332447286328), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(10.28125), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "least_connections",
+          "instant": true
+        },
+        {
+          "refId": "argus",
+          "expr": "(label_replace(vector(11.319093778203994), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(10.20275185639555), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(10.4375), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "argus",
+          "instant": true
+        },
+        {
+          "refId": "telemetry_heuristic",
+          "expr": "(label_replace(vector(11.314066003385605), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(10.204326332887707), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(10.4375), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "telemetry_heuristic",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Failure percentage \u2014 completed trials",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "round_robin",
+          "expr": "(label_replace(vector(28.663003663003664), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(6.504065040650406), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(28.243512974051896), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "round_robin",
+          "instant": true
+        },
+        {
+          "refId": "least_connections",
+          "expr": "(label_replace(vector(0.0), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(0.1016260162601626), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(1.4970059880239521), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "least_connections",
+          "instant": true
+        },
+        {
+          "refId": "argus",
+          "expr": "(label_replace(vector(0.0), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(0.0), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(0.0), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "argus",
+          "instant": true
+        },
+        {
+          "refId": "telemetry_heuristic",
+          "expr": "(label_replace(vector(0.0), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(0.0), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(0.0), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "telemetry_heuristic",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Failed requests \u2014 completed trials",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "round_robin",
+          "expr": "(label_replace(vector(313), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(64), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(283), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "round_robin",
+          "instant": true
+        },
+        {
+          "refId": "least_connections",
+          "expr": "(label_replace(vector(0), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(1), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(15), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "least_connections",
+          "instant": true
+        },
+        {
+          "refId": "argus",
+          "expr": "(label_replace(vector(0), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(0), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(0), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "argus",
+          "instant": true
+        },
+        {
+          "refId": "telemetry_heuristic",
+          "expr": "(label_replace(vector(0), \"scenario\", \"unequal_capacity\", \"__name__\", \".*\") or label_replace(vector(0), \"scenario\", \"temporary_slowdown\", \"__name__\", \".*\") or label_replace(vector(0), \"scenario\", \"combined\", \"__name__\", \".*\")) and on(scenario) label_replace(vector(1), \"scenario\", \"$scenario\", \"__name__\", \".*\")",
+          "legendFormat": "telemetry_heuristic",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "title": "Controlled-condition method and interpretation",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 22
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "V3 uses reported concurrency capacity, real queued nominal work (including work abandoned after proxy timeouts), local reservations, and service speed normalized by request size. Overdue active work gives a measured lower bound on slowdown; old measurements decay toward a neutral prior for recovery. Neither future fault schedules nor experiment names enter the model.\n\nThe Double DQN has a shared monotonic cost head: raising backlog, estimated service cost or other costs cannot improve that worker's relative score when the other inputs are fixed. A shared state-value head learns future value. Replay, target updates and an immediate-cost auxiliary loss train the weights. No fallback policy silently replaces ARGUS.\n\nTraining seeds 100001\u2013100200 and live fine-tuning seeds 400001\u2013400004 are separate from validation seeds 200001\u2013200006 and locked test seeds 300001\u2013300003. The test files were hashed before fitting. Model selection uses validation only; no tuning after HTTP test results.\n\nEach condition has its own unseen 32s randomized HTTP trace, replayed identically for every policy and repeated three times in rotated order. There are 364/328/334 requests per trial in the three conditions. RR and LC retain their original unweighted rules. The additional telemetry_heuristic uses the same measured capacity/speed/backlog estimates and no learning, so a win over RR/LC alone does not establish that RL is necessary.\n\nUnequal capacity: slots 1/3/1/3/2 with fixed measured-speed differences. Temporary slowdown: all two-slot workers, worker 4 slowed 3.25\u00d7 over [11.3s,19.1s). Combined: slots 3/1/2/1/3, worker 1 slowed 4.5\u00d7 over [9.6s,18.4s), with fixed speed differences. All conditions keep ten slots. These are real HTTP containers with controlled asynchronous service delays, not heterogeneous physical machines.\n\nAll policies share the same observation pipeline, 5s upstream timeout, 12s client timeout and worker profiles. Controls are acknowledged and verified at 14.6s/22s using a common future epoch. Workers drain and reset between trials. The model stays frozen. Top plots use mean trial p95/throughput; pooled metrics and failed requests are saved separately. Three repeats do not prove statistical significance or general superiority."
+      }
+    }
+  ]
+}

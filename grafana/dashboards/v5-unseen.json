@@ -1,0 +1,491 @@
+{
+  "uid": "argus-v5-unseen",
+  "title": "ARGUS v5 \u2014 root-cause fixes and guarded DQN",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "5s",
+  "time": {
+    "from": "1797100374552",
+    "to": "1797101948354"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "scenario",
+        "label": "Condition",
+        "type": "custom",
+        "query": "unequal_capacity,temporary_slowdown,combined",
+        "current": {
+          "text": "unequal_capacity",
+          "value": "unequal_capacity"
+        },
+        "options": [
+          {
+            "text": "unequal_capacity",
+            "value": "unequal_capacity",
+            "selected": true
+          },
+          {
+            "text": "temporary_slowdown",
+            "value": "temporary_slowdown",
+            "selected": false
+          },
+          {
+            "text": "combined",
+            "value": "combined",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 31,
+      "title": "Completed v5 comparison: root-cause fixes and measured tradeoffs",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 15
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Complete: 12 paired cases, 48 trials, 15,088 requests.** ARGUS versus the strengthened telemetry heuristic: **2.65% higher mean case latency/timeout cost; 2.00% higher mean case p95; 27 versus 26 failures / 3,772 requests each.**\n\nPaired cost difference: 0.05195, 95% case-bootstrap interval [-0.03568, 0.14687]. Negative favors ARGUS; an interval spanning zero does not establish a consistent advantage. 422 learned overrides; remaining decisions explicitly use the heuristic guard or equivalent unique-action fast path.\n\nRoot fixes: expose measured active progress and FIFO queued work, preserve faster-worker measurements, align independent observation clocks and latency/timeout training targets. Both policies share the stronger progress-aware estimator. ARGUS adds five critic heads, eight-step training and disagreement/regret guards. These are not formal no-regression guarantees.\n\nThe policy was frozen before primary seeds 950001\u2013950004 / 950101\u2013950104 / 950201\u2013950204 were generated. Primary plan SHA: 95475e4b8bffdcd271bfb80b3e5261e01f507820efb29a19e03923bff780ec71. Separate training, simulation validation and six-case HTTP calibration; no primary-outcome tuning. Two clock-aborted host attempts are archived separately. This primary ran wholly inside the Docker clock domain.\n\nThe default time window is the published primary run. Use **Live replay: last 15 minutes** for new activity. Headline gauges are current completed-trial data and can change on rerun; exported JSON/CSV are the permanent record. This is a controlled HTTP delay testbed, not physical CPU heterogeneity or production validation."
+      }
+    },
+    {
+      "id": 1,
+      "title": "Mean case p95 client latency \u2014 lower is better",
+      "type": "bargauge",
+      "description": "Mean of completed trial p95 values, including failures and generator dispatch lag. Pooled request p95 is in the saved report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * avg by (policy) (v5_scenario_benchmark_latency_seconds{scenario=\"$scenario\",quantile=\"0.95\"})",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Mean trial successful throughput",
+      "type": "bargauge",
+      "description": "Successful client responses / full trial elapsed time, including in-flight response drain. This is not maximum capacity.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg by (policy) (v5_scenario_benchmark_successful_throughput{scenario=\"$scenario\"})",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Failure percentage \u2014 completed trials",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by (policy) (v5_scenario_benchmark_requests{scenario=\"$scenario\",outcome=\"failed\"}) / sum by (policy) (v5_scenario_benchmark_requests{scenario=\"$scenario\"})",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Failed requests \u2014 completed trials",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (policy) (v5_scenario_benchmark_requests{scenario=\"$scenario\",outcome=\"failed\"})",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Worker selections including failed requests",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (policy,server_id) (v5_scenario_benchmark_worker_requests{scenario=\"$scenario\"})",
+          "legendFormat": "{{policy}} \u00b7 worker {{server_id}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Live completed request rate",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (policy) (rate(v5_scenario_requests_total{scenario=\"$scenario\"}[30s]))",
+          "legendFormat": "{{policy}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Live router p95 latency",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by (policy,le) (rate(v5_scenario_request_duration_seconds_bucket{scenario=\"$scenario\"}[30s])))",
+          "legendFormat": "{{policy}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Live outstanding requests",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (policy) (v5_scenario_inflight{scenario=\"$scenario\"})",
+          "legendFormat": "{{policy}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Observed service multipliers within this condition",
+      "type": "timeseries",
+      "description": "Actual injected controls observed at 12s and 21s in every trial, retained by condition. Controls are audited and never policy inputs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "v3_suite_worker_slowdown_factor{scenario=\"$scenario\"}",
+          "legendFormat": "worker {{server_id}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Observed service-slot capacities within this condition",
+      "type": "timeseries",
+      "description": "Concurrency slots, not physical CPU cores. Last observed within the selected condition.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "v3_suite_worker_capacity{scenario=\"$scenario\"}",
+          "legendFormat": "worker {{server_id}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 30,
+      "title": "Controlled-condition method and interpretation",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 24,
+        "h": 22
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The primary comparison is ARGUS versus the strengthened same-information telemetry heuristic. RR/LC keep their unweighted rules. Four independent traces per category and full four-position policy rotation; identical scheduled traffic, work, capacities and faults within every paired case. Report raw requests, failure counts, mean case p95, paired mean latency/timeout cost and confidence intervals. Both policies benefit from the shared observation fixes; old/new percentages across different workload files do not isolate learning. Calibration metrics have separate scenario labels and are excluded from final graphs. Model parameters and gate configuration are frozen during the final suite. Actual injected control fields are used only by the audit, never by the policy."
+      }
+    },
+    {
+      "id": 40,
+      "title": "Learned intervention fraction \u2014 ARGUS only",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(v5_policy_interventions_total{scenario=\"$scenario\",mode=\"learned\"}) / sum(v5_policy_interventions_total{scenario=\"$scenario\"})",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Live replay: last 15 minutes",
+      "type": "link",
+      "url": "/d/argus-v5-unseen?from=now-15m&to=now&refresh=5s",
+      "targetBlank": false
+    }
+  ]
+}

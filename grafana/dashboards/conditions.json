@@ -1,0 +1,244 @@
+{
+  "uid": "argus-conditions",
+  "title": "ARGUS v2 capacities and slowdowns \u2014 archived",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "scenario",
+        "label": "Condition",
+        "type": "custom",
+        "query": "unequal_capacity,temporary_slowdown,combined",
+        "current": {
+          "text": "unequal_capacity",
+          "value": "unequal_capacity"
+        },
+        "options": [
+          {
+            "text": "unequal_capacity",
+            "value": "unequal_capacity",
+            "selected": true
+          },
+          {
+            "text": "temporary_slowdown",
+            "value": "temporary_slowdown",
+            "selected": false
+          },
+          {
+            "text": "combined",
+            "value": "combined",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Archived v2: Mean trial p95 client latency \u2014 lower is better",
+      "type": "bargauge",
+      "description": "Mean of completed trial p95 values, including failures and generator dispatch lag. Pooled request p95 is in the saved report.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(label_replace(label_replace(vector(5019.797722863344),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(3716.4602621259614),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(3753.4723157601547),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(5016.675707173029),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(4450.526267717458),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(5023.219548649892),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(5020.285566037152),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(5018.373090847551),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(5362.9604166199),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\")) and on(scenario) label_replace(vector(1),\"scenario\",\"$scenario\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Archived v2: Mean trial successful throughput",
+      "type": "bargauge",
+      "description": "Successful client responses / full trial elapsed time, including in-flight response drain. This is not maximum capacity.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(label_replace(label_replace(vector(6.387360899103847),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(10.0),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(9.99047619047619),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(8.646521396520027),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(9.628571428571428),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(7.070779928047164),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(5.909437758860534),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(8.109109845292423),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(5.675113341821034),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\")) and on(scenario) label_replace(vector(1),\"scenario\",\"$scenario\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Archived v2: Failure percentage \u2014 completed trials",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(label_replace(label_replace(vector(27.428571428571427),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(0.0),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(0.09523809523809523),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(13.428571428571429),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(3.7142857142857144),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(23.714285714285715),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(32.857142857142854),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(17.714285714285715),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(36.38095238095238),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\")) and on(scenario) label_replace(vector(1),\"scenario\",\"$scenario\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Archived v2: Failed requests \u2014 completed trials",
+      "type": "bargauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(label_replace(label_replace(vector(288),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(0),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(1),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"unequal_capacity\",\"\",\"\") or label_replace(label_replace(vector(141),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(39),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(249),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"temporary_slowdown\",\"\",\"\") or label_replace(label_replace(vector(345),\"policy\",\"round_robin\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(186),\"policy\",\"least_connections\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\") or label_replace(label_replace(vector(382),\"policy\",\"argus\",\"\",\"\"),\"scenario\",\"combined\",\"\",\"\")) and on(scenario) label_replace(vector(1),\"scenario\",\"$scenario\",\"\",\"\")",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "title": "Controlled-condition method and interpretation",
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 20
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**Archived v2 capacity/fault evaluation.** Values are constants from conditions-v2/conditions-results.json, not new v3 results.\n\nThis is a frozen-checkpoint generalization test of the same retrained v2 model, with no retraining, new capacity features, fallback or routing-rule changes. Workers still perform controlled asynchronous service delays; these are concurrency limits and service multipliers, not heterogeneous physical machines.\n\n**Conditions, fixed before measurement:** unequal_capacity = workers 1/2/4/2/1; temporary_slowdown = all workers have two slots, worker 2 slows 4\u00d7 from 12s through 22s; combined = workers 1/2/4/2/1 and worker 3 slows 4\u00d7 over the same interval. Total configured slots are ten in every condition. The multiplier is sampled when a job starts and stays fixed for that job. A recovery can therefore leave earlier slow jobs finishing.\n\nEvery policy receives the identical 350-request trace and condition schedule, repeated three times in rotated order. The trace is 10s at 4 requests/s with 100ms work, 15s at 18 requests/s with 600ms work, and 10s at 4 requests/s with 100ms work. Proxy/client timeouts remain 5s/12s. Workers drain before configuration changes. All controls use a shared future wall-clock epoch; worker clocks, capacities and actual factors are checked at 14s and 24s. Ten samples per trial and each successful response's condition metadata are saved.\n\nARGUS sees current outstanding requests and measured last service time but no explicit worker capacity or experiment identifier. LC remains the original unweighted outstanding-request policy. Outcomes cannot be assumed in advance. Compare latency with failure rate; failing fast is not an improvement. Top panels summarize completed trials only. Raw per-request records include failed responses and selected workers. Existing homogeneous results remain archived separately.\n\n**Completed results (12 December 2026; 1,050 requests per policy per condition):**\n\n- Unequal capacity: ARGUS 1 failure; RR 288; LC 0. Pooled p95 ARGUS 3.62s, RR 5.02s, LC 3.74s. The headline *mean trial* p95 is ARGUS 3.75s vs LC 3.72s; this aggregation differs from the pooled percentile. One failure and wider variability prevent a clear win over LC.\n- Temporary slowdown: ARGUS 249 failures; RR 141; LC 39. Pooled p95 ARGUS 5.02s, RR 5.02s, LC 4.47s. ARGUS selected the affected worker 312 times vs LC's 145 and RR's 210.\n- Combined: ARGUS 382 failures; RR 345; LC 186. Pooled p95 ARGUS 5.16s, RR 5.02s, LC 5.02s. ARGUS recovery successes were 23/120 vs LC's 111/120.\n\nLC had the fewest failures and highest successful throughput in all three conditions. ARGUS did not establish an advantage over it. All 9,450 records, 135 profile acknowledgements and 270 runtime observations passed audit; source/weights/training counters stayed unchanged. All worker profiles have been restored to two slots and normal service. Sixteen regression tests passed. The saved CSV/JSON and methods document contain full trial ranges, phase breakdowns and limitations. Client latency includes decision wait and can exceed the 5s upstream timeout.\n\nOpen **ARGUS v3 \u2014 unseen traffic and faults** for the new retrained-model test on new held-out inputs. Different workloads prevent interpreting the old/new numbers as a controlled v2/v3 causal comparison."
+      }
+    }
+  ]
+}
