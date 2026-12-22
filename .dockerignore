@@ -2,3 +2,4 @@
 **/__pycache__/
 **/*.pyc
 .env
+v7/checkpoint.pt

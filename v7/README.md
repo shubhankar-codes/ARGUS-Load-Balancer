@@ -20,7 +20,7 @@ ARGUS chooses the earliest projected finish using measured service time, current
 
 ## Start and reproduce
 
-From the v7 folder run `./start.sh`. The supplied checkpoint is in the bundle. The script builds the base GPU-agent image if missing and runs on CPU. Allow about 15 seconds for database initialization. To stop, use `docker compose down`. The application data and replay records use named Docker volumes.
+From the v7 folder run `./start.sh`. The agent image includes the trained v6 model from `argus-v6.pt` and runs on CPU. The script pulls PostgreSQL and builds the portal services. Allow about 15 seconds for database initialization. To stop, use `docker compose down`. The application data and replay records use named Docker volumes.
 
 Run `python3 verify_web.py` when idle to check both portal routes. Use `docker compose exec -T bench python check.py` when idle to deliberately stop worker 2 and check recovery. The supervisor remains available to start a replacement application. Use `docker compose logs -f bench` for progress. The controls page prevents overlapping replays. Export the finished run from this directory:
 

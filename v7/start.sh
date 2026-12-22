@@ -1,10 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-test -f checkpoint.pt || cp ../../../outputs/override-v6/checkpoint.pt .
-if ! docker image inspect argus-load-balancer-gpu-agent:latest >/dev/null 2>&1; then
-  docker build -f ../gpu_agent/Dockerfile -t argus-load-balancer-gpu-agent:latest ..
-fi
+docker compose pull --policy missing db
 docker compose build
 docker compose up -d --pull never
 echo "Student portal   http://localhost:18700"

@@ -7,7 +7,7 @@ Requires Docker Desktop (engine running), Docker Compose and host Python 3.11+.
 No GPU is required. The backend is a real HTTP service with controlled asynchronous
 service delays and configurable concurrency; it is not a CPU workload benchmark.
 
-## Start this repaired checkout
+## Start the default stack
 
 Run from the directory containing `docker-compose.yml`:
 
@@ -16,35 +16,34 @@ docker compose up --build -d
 docker compose ps
 ```
 
-The included local `.env` uses router **18010**, agent **19000**, workers
+The original demo machine’s local `.env` uses router **18010**, agent **19000**, workers
 **18001–18005**, Prometheus **19090** and Grafana **13000**, avoiding another stack
 on this machine. Without `.env`, defaults are 8010/9000/8001–8005/9090/3000.
 Use `.env.example` to configure host ports; internal Docker ports stay unchanged.
 
 ```sh
-curl -f http://localhost:18010/health
-curl -f http://localhost:19000/stats
+curl -f http://localhost:8010/health
+curl -f http://localhost:9000/stats
 ```
 
-## Restore the evaluated model on a fresh installation
+## Verify the bundled model
 
-The v5 bundle includes the checkpoint used at the start of the unseen evaluation.
-Compose starts in frozen evaluation mode, but a fresh model volume has random
-weights until this checkpoint is restored. From the bundled `work/ARGUS-Load-Balancer`:
+Docker seeds a new model volume with `gpu_agent/argus-v5.pt`. Existing model
+volumes keep their own weights. For a fresh clone, query the default port:
 
 ```sh
-docker compose cp ../../outputs/unseen-v5/evaluation-start-checkpoint.pt gpu-agent:/app/model_weights/model-v5.pt
-docker compose restart gpu-agent
-curl -f http://localhost:19000/stats
+curl -f http://localhost:9000/stats
 ```
 
 Check `schema=argus-v5-risk-90`, `evaluation_mode=true`, `observations=30000`,
 `total_updates=14745`, `branch_samples=150000`, and model SHA-256
 `c87945655157b9e73ee0a405d702fd182c2d04d5f798c3dc1b500caa655e575c`.
-The currently running repaired stack already has this model. V1/v2/v3/v4 checkpoints
+V1/v2/v3/v4 checkpoints
 use incompatible input schemas and must not replace it.
 
 ## Open monitoring and send traffic
+
+The examples below use the original demo ports. For a fresh clone substitute 8010 for 18010, 9000 for 19000, 9090 for 19090 and 3000 for 13000.
 
 - Grafana: http://localhost:13000/d/argus-v5-unseen — admin / argus123 on a fresh volume.
 - Prometheus targets: http://localhost:19090/targets — seven application targets should be UP.

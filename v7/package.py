@@ -11,9 +11,9 @@ study = out/"argus-v7"
 audit = json.loads((study/"final/audit.json").read_text())
 assert audit['monitoring']['verified_headlines']==6
 assert all(audit[p]['requests']==3456 for p in ['ARGUS','NGINX'])
-files = [p for p in (repo/'v7').iterdir() if p.is_file() and p.name!='.DS_Store']
+files = [p for p in (repo/'v7').iterdir() if p.is_file() and p.name not in ('.DS_Store','checkpoint.pt')]
 files += [repo/'common.py',repo/'router/requirements.txt']
-files += [repo/'gpu_agent'/name for name in ['Dockerfile','requirements.txt','main.py','simulator_v5.py','train_v5.py','train_offline.py','compare_v6.py','train_v6.py']]
+files += [repo/'gpu_agent'/name for name in ['Dockerfile','argus-v5.pt','requirements.txt','main.py','simulator_v5.py','train_v5.py','train_offline.py','compare_v6.py','train_v6.py']]
 files += [p for p in study.rglob('*') if p.is_file() and p.name!='.DS_Store']
 archive = out/'ARGUS-v7.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:

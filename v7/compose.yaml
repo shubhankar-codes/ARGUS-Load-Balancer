@@ -8,6 +8,7 @@ x-worker: &worker
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: exams
       POSTGRES_PASSWORD: demo-local-7

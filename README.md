@@ -12,14 +12,34 @@ complete results, and [RUN_LOCAL.md](RUN_LOCAL.md) for startup and replication.
 Earlier negative v4 results and both infrastructure-aborted v5 attempts remain
 preserved. No performance superiority is assumed from a larger network.
 
-## Exam portal and model files
+## Quick start with trained models
 
-The [v7 exam portal](v7/README.md) compares ARGUS with NGINX using synthetic
-student records. It uses the [v6 fine-tuning code](gpu_agent/train_v6.py).
-Before running the portal, place the trained v6 checkpoint at `v7/checkpoint.pt`.
-Git excludes model weights, local environment settings and benchmark output
-bundles. The default stack can start with fresh weights, but reproducing the
-reported results requires the matching trained checkpoint.
+Install Docker with Compose v2 and start the engine. Both compact checkpoints
+are regular Git files. No GPU, separate model download or training run is required.
+
+```sh
+git clone https://github.com/shubhankar-codes/ARGUS-Load-Balancer.git
+cd ARGUS-Load-Balancer
+docker compose up --build -d
+./v7/start.sh
+```
+
+The two stacks can run independently. For the [exam portal](v7/README.md)
+alone, run just `./v7/start.sh` after cloning. Allow the database and workers
+to initialize, then open [ARGUS](http://localhost:18700) or
+[NGINX](http://localhost:18701) and enter **CS0001** with demo code **2026**.
+Use [replay controls](http://localhost:18702) and [portal Grafana](http://localhost:13700/d/argus7)
+for a live comparison. Stop the portal with `docker compose -f v7/compose.yaml down`.
+
+| Service | Bundled checkpoint | Verified policy fingerprint |
+|---|---|---|
+| Default testbed | `gpu_agent/argus-v5.pt` | `c87945655157b9e73ee0a405d702fd182c2d04d5f798c3dc1b500caa655e575c` |
+| v7 exam portal | `v7/argus-v6.pt` | `ab0e95ee62f95a24dcfdd467b9903c6c5dc16a40745a3acc2b66bcc60b950a13` |
+
+The policy fingerprints cover the trained network and routing settings.
+The compact files omit the original replay buffers and random generator state.
+An existing default model volume retains its saved weights. See [the run guide](RUN_LOCAL.md)
+for verification. Historical benchmark exports are separate from this checkout.
 
 ## Root-cause fixes
 
@@ -60,22 +80,13 @@ paired latency/timeout cost, mean case p95, learned participation and uncertaint
 Twelve cases in one controlled testbed do not establish production superiority
 or the necessity of pure RL.
 
-## Run on this machine
+## Default testbed ports
 
-```sh
-docker compose up --build -d
-docker compose ps
-curl -f http://localhost:18010/health
-curl -f http://localhost:19000/stats
-```
+A fresh clone uses [router health](http://localhost:8010/health),
+[model stats](http://localhost:9000/stats), [Prometheus](http://localhost:9090/targets)
+and [Grafana](http://localhost:3000). Use `.env.example` to customize host ports.
 
-Restore the supplied v5 checkpoint on a fresh model volume before evaluating it;
-random initial weights are not the evaluated model. The local `.env` avoids
-another running stack: router 18010, agent 19000, workers 18001–18005,
-Prometheus 19090 and Grafana 13000. Without `.env`, Compose uses defaults.
-
-Open [the v5 dashboard](http://localhost:13000/d/argus-v5-unseen)
-(admin / argus123 on a fresh volume). Previous version dashboards are archived.
+Grafana uses `admin` / `argus123` on a fresh volume. Previous version dashboards are archived.
 The optional Compose `benchmark` profile builds an independent evaluation image;
 normal application startup does not generate benchmark traffic. Results are
 exported from Docker-managed storage; see the run guide for the full commands.
@@ -97,7 +108,11 @@ Historical methods: [v4](V4.md), [v3](V3.md), [v2](RETRAINING.md).
 Use each preserved version bundle for its compatible code and checkpoint.
 
 
-## Completed fresh test outcome
+## V5 results against the telemetry heuristic
+
+The 2.65% figure measures the change in the combined latency and failure
+cost in the default testbed. The v7 portal uses the fine-tuned v6 checkpoint
+and compares against NGINX least connections in a separate experiment.
 
 Across all twelve paired cases, ARGUS's mean case cost was **2.65% higher**
 than the strengthened telemetry heuristic. Mean case p95 was **2.00% higher**.
