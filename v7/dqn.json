@@ -1,0 +1,848 @@
+{
+  "uid": "argus7dqn",
+  "title": "ARGUS v7 | Double DQN contribution",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "What does Double DQN add?",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "**ARGUS** uses guarded Double DQN predictions. **Telemetry** runs the same router without inference. **NGINX** uses least connections. Each route receives the same six schedules of 1,728 lookups. Wait for 18 completed trials before comparing totals. Positive savings mean ARGUS was faster.\n\n[Start a comparison](http://localhost:18702/) \u00b7 [Student portal](http://localhost:18700/)"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Trials complete / 18",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_ablation_completed",
+          "legendFormat": "Trials",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Double DQN overrides",
+      "gridPos": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_ablation{metric=\"overrides\",policy=\"ARGUS\"}",
+          "legendFormat": "Learned choices",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Mean latency saved vs telemetry \u2022 final",
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 7,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vector(100 * (1 - scalar(exam_ablation{policy=\"ARGUS\",metric=\"mean_ms\"}) / scalar(exam_ablation{policy=\"Telemetry\",metric=\"mean_ms\"}))) and on() (exam_ablation_completed == 18)",
+          "legendFormat": "Double DQN savings",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "P95 latency saved vs telemetry \u2022 final",
+      "gridPos": {
+        "x": 17,
+        "y": 4,
+        "w": 7,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vector(100 * (1 - scalar(exam_ablation{policy=\"ARGUS\",metric=\"p95_ms\"}) / scalar(exam_ablation{policy=\"Telemetry\",metric=\"p95_ms\"}))) and on() (exam_ablation_completed == 18)",
+          "legendFormat": "Double DQN savings",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Mean latency",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_ablation{metric=\"mean_ms\"}",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARGUS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "With Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Without Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NGINX"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NGINX least connections"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "P95 latency",
+      "gridPos": {
+        "x": 6,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_ablation{metric=\"p95_ms\"}",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARGUS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "With Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Without Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NGINX"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NGINX least connections"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Correct within 1 second",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_ablation{metric=\"within_1s\"}",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARGUS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "With Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Without Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NGINX"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NGINX least connections"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Failures",
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_ablation{metric=\"failed\"}",
+          "legendFormat": "{{policy}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARGUS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "With Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Without Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NGINX"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NGINX least connections"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Active route during replay",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "exam_current",
+          "legendFormat": "{{policy}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARGUS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "With Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Without Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NGINX"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NGINX least connections"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Ready workers",
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(exam_ready)",
+          "legendFormat": "Workers",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Responses per second",
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (policy) (rate(exam_checks_total[5s]))",
+          "legendFormat": "{{policy}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ARGUS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "With Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Telemetry"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Without Double DQN"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NGINX"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NGINX least connections"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Routing decisions per second",
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "argus7"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(exam_decisions_total[5s])",
+          "legendFormat": "{{mode}}",
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value",
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      }
+    }
+  ]
+}

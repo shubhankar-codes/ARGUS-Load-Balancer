@@ -177,7 +177,7 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "DQN online",
+      "title": "Double DQN online",
       "gridPos": {
         "x": 18,
         "y": 4,
@@ -192,7 +192,7 @@
         {
           "refId": "A",
           "expr": "exam_agent_ready",
-          "legendFormat": "DQN online",
+          "legendFormat": "Double DQN online",
           "instant": true
         }
       ],

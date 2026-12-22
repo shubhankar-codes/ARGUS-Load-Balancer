@@ -155,7 +155,7 @@ async def home():
     return FileResponse("index.html")
 
 
-async def choose():
+async def choose(use_dqn=True):
     global cursor
     now = time.time()
     arrivals.append(now)
@@ -188,7 +188,7 @@ async def choose():
     # Never queue requests behind inference. While one prediction is in
     # flight, concurrent arrivals use live telemetry and reserve immediately.
     candidates = sum(t <= finish[baseline]+25 for t in finish.values())
-    if (len(finish)==5 and agent_ok and len(arrivals)>=20
+    if (use_dqn and len(finish)==5 and agent_ok and len(arrivals)>=20
             and candidates>1 and not inference.locked()):
         try:
             async with inference:
@@ -211,9 +211,9 @@ async def choose():
 
 
 @app.post("/result")
-async def result(lookup: Lookup):
+async def result(lookup: Lookup, telemetry_only: bool = False):
     token = object()
-    i,mode,nominal = await choose()
+    i,mode,nominal = await choose(not telemetry_only)
     reservations[i][token] = dict(admitted_at=time.time(),work_ms=nominal)
     try:
         async with app.state.upstream.post(f"http://w{i}:8000/result",json=lookup.model_dump()) as r:

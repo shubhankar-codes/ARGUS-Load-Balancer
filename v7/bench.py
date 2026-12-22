@@ -4,6 +4,7 @@ from collections import Counter
 import csv
 from datetime import datetime, timezone
 import hashlib
+from itertools import permutations
 import json
 from pathlib import Path
 import random
@@ -19,6 +20,10 @@ import database
 
 app = FastAPI()
 targets = {"ARGUS":"http://gateway:8000","NGINX":"http://nginx"}
+routes = {**targets, "Telemetry": targets["ARGUS"]}
+orders = list(permutations(routes))
+comparison = Gauge("exam_ablation", "Three-way comparison", ["policy","metric"])
+completed = Gauge("exam_ablation_completed", "Three-way trials complete")
 counts = MetricCounter("exam_checks","Checked portal responses",["policy","outcome"])
 duration = Histogram("exam_duration_seconds","Scheduled arrival to response",["policy"],
                      buckets=(.025,.05,.1,.2,.3,.5,.75,1,1.5,2,3,4,5,6))
@@ -57,7 +62,7 @@ async def check(client,policy,trial,origin,index,event,expected):
     start = time.monotonic()
     outcome,worker,mode = "network_error","",""
     try:
-        async with client.post(targets[policy]+"/result",json=dict(roll=roll,code="2026")) as response:
+        async with client.post(routes[policy]+"/result",params={"telemetry_only":"true"} if policy=="Telemetry" else {},json=dict(roll=roll,code="2026")) as response:
             outcome = str(response.status)
             if response.status == 200:
                 data = await response.json()
@@ -143,19 +148,22 @@ def save(path, report):
     tmp.replace(path)
 
 
-async def run(folder):
+async def run(folder, three_way=False):
+    plans = list(enumerate(orders,1)) if three_way else [(1,["ARGUS","NGINX"]),(2,["NGINX","ARGUS"])]
+    policies = routes if three_way else targets
+    gauge, counter = (comparison,completed) if three_way else (summary,progress)
     try:
         expected = await asyncio.to_thread(records)
-        traces = {i:schedule(70000+i) for i in [1,2]}
+        traces = {i:schedule((73000 if three_way else 70000)+i) for i,_ in plans}
         save(folder/"traces.json",traces)
         report = dict(run=folder.name,trace_sha256=hashlib.sha256((folder/"traces.json").read_bytes()).hexdigest(),
                       trials=[],summary={})
-        progress.set(0)
-        for policy in targets:
+        counter.set(0)
+        for policy in routes:
             stage.labels(policy).set(0)
-        summary.clear()
-        aggregate = {name:[] for name in targets}
-        for trial,order in [(1,["ARGUS","NGINX"]),(2,["NGINX","ARGUS"])]:
+        gauge.clear()
+        aggregate = {name:[] for name in policies}
+        for trial,order in plans:
             for policy in order:
                 state.update(policy=policy,trial=trial)
                 rows,stats = await trial_run(policy,trial,traces[trial],expected)
@@ -168,15 +176,15 @@ async def run(folder):
                 stats = summarize(aggregate[policy])
                 report['summary'][policy]=stats
                 for key,value in stats.items():
-                    summary.labels(policy,key).set(value)
-                progress.set(len(report["trials"]))
+                    gauge.labels(policy,key).set(value)
+                counter.set(len(report["trials"]))
                 save(folder/"report.json",report)
                 print(policy,trial,stats,flush=True)
         async with httpx.AsyncClient() as client:
             await wait_ready(client)
         report["restored"]=True
         save(folder/"report.json",report)
-        save(runs/"latest.json",report)
+        save(runs/("ablation.json" if three_way else "latest.json"),report)
         state.update(status="finished",summary=report["summary"])
     except Exception as exc:
         state.update(status="failed",error=str(exc))
@@ -184,15 +192,15 @@ async def run(folder):
 
 
 @app.post("/run")
-async def start(x_argus_demo: str = Header()):
+async def start(x_argus_demo: str = Header(), three_way: bool = False):
     global task
     if x_argus_demo!="start" or task and not task.done():
         raise HTTPException(409,"Invalid command or comparison already active")
     folder = runs/datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
     folder.mkdir()
     state.clear()
-    state.update(status="running",run=folder.name)
-    task = asyncio.create_task(run(folder))
+    state.update(status="running",run=folder.name,three_way=three_way)
+    task = asyncio.create_task(run(folder,three_way))
     return state
 
 
@@ -221,3 +229,12 @@ async def restore_summary():
             for key,value in values.items():
                 summary.labels(name,key).set(value)
         progress.set(4)
+    ablation = runs/"ablation.json"
+    if ablation.exists():
+        result = json.loads(ablation.read_text())
+        for name, values in result["summary"].items():
+            for key, value in values.items():
+                comparison.labels(name,key).set(value)
+        completed.set(len(result["trials"]))
+        if not latest.exists() or result["run"] > state["run"]:
+            state.update(status="finished",run=result["run"],summary=result["summary"],three_way=True)

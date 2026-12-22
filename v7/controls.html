@@ -10,15 +10,17 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px 4px
 <p>Run the same exam lookups through ARGUS and NGINX. Both share two to five application workers. Each burst sends 135 requests per second for 12 seconds.</p>
 <p><a target="_blank" href="http://localhost:13700/d/argus7?from=now-5m&to=now&refresh=5s">Open live Grafana ↗</a> &nbsp; <a target="_blank" href="http://localhost:18700">Student portal ↗</a></p>
 <button id="start" disabled>Start four trials</button>
+<button id="compare" disabled>Compare all three</button>
+<p><a href="http://localhost:13700/d/argus7dqn?from=now-15m&to=now&refresh=5s" target="_blank">Double DQN comparison dashboard ↗</a> · Six schedules, all six route orders, 18 trials. ARGUS uses the frozen Double DQN with guards. Telemetry skips inference. Allow about 10 minutes.</p>
 <p id="status" aria-live="polite"></p><div id="output"></div>
-<p>Allow about three minutes. Keep the portal idle while the replay runs. The pool drains between trials. Each route receives 3,456 lookups.</p></main>
+<p>For the four-trial demo allow about three minutes. Keep the portal idle while the replay runs. The pool drains between trials. Each trial sends 1,728 lookups.</p></main>
 <script>
-const start=document.getElementById('start'), label=document.getElementById('status'), output=document.getElementById('output');
+const compare=document.getElementById('compare'), start=document.getElementById('start'), label=document.getElementById('status'), output=document.getElementById('output');
 async function show(){
  try{
  const s=await (await fetch('/status',{cache:'no-store'})).json();
- start.disabled=s.status==='running';
- label.textContent=start.disabled?'Pair '+s.trial+' of 2 · '+s.policy+' · preparing or running':s.error||s.status;
+ compare.disabled=start.disabled=s.status==='running';
+ label.textContent=start.disabled?(s.three_way?'Schedule '+s.trial+' of 6 · ':'Pair '+s.trial+' of 2 · ')+s.policy+' · preparing or running':s.error||s.status;
  output.replaceChildren();
  if(s.summary){
  const table=document.createElement('table');
@@ -26,8 +28,9 @@ async function show(){
  const row=table.insertRow();for(const v of values)row.insertCell().textContent=v}
  output.append(table);
  }
- }catch{label.textContent='Waiting for the replay service…';start.disabled=true}
+ }catch{label.textContent='Waiting for the replay service…';compare.disabled=start.disabled=true}
 }
-start.onclick=async()=>{start.disabled=true;await fetch('/run',{method:'POST',headers:{'X-Argus-Demo':'start'}});await show()};
+compare.onclick=()=>launch(true);start.onclick=()=>launch(false);
+async function launch(three){compare.disabled=start.disabled=true;await fetch('/run?three_way='+three,{method:'POST',headers:{'X-Argus-Demo':'start'}});await show()};
 show();setInterval(show,2000);
 </script></html>
